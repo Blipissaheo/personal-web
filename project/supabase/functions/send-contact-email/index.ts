@@ -5,6 +5,8 @@ const corsHeaders = {
 };
 
 const RECIPIENT = "navydevsolutions@gmail.com";
+const DEFAULT_SENDER = "hello@demomailtrap.co";
+const SENDER_NAME = "Portfolio Contact";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function json(body: unknown, status = 200) {
@@ -36,8 +38,8 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const apiKey = Deno.env.get("RESEND_API_KEY");
-    if (!apiKey) {
+    const apiToken = Deno.env.get("MAILTRAP_TOKEN");
+    if (!apiToken) {
       return json({ error: "Email delivery is not configured" }, 500);
     }
 
@@ -49,17 +51,17 @@ Deno.serve(async (req: Request) => {
     const name = (payload.name as string).trim();
     const email = (payload.email as string).trim();
     const message = (payload.message as string).trim();
+    const senderEmail = Deno.env.get("MAILTRAP_SENDER_EMAIL") ?? DEFAULT_SENDER;
 
-    const response = await fetch("https://api.resend.com/emails", {
+    const response = await fetch("https://send.api.mailtrap.io/api/send", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${apiKey}`,
+        Authorization: `Bearer ${apiToken}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: "Portfolio Contact <onboarding@resend.dev>",
-        to: [RECIPIENT],
-        reply_to: email,
+        from: { email: senderEmail, name: SENDER_NAME },
+        to: [{ email: RECIPIENT }],
         subject: `New portfolio message from ${name}`,
         html: `
           <div style="font-family: Arial, sans-serif; line-height: 1.5; color: #1f2937;">
@@ -71,6 +73,7 @@ Deno.serve(async (req: Request) => {
           </div>
         `,
         text: `New message from your portfolio\n\nName: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
+        category: "Portfolio Contact Form",
       }),
     });
 
