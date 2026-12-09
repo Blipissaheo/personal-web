@@ -160,17 +160,16 @@ export const DEFAULT_CONTENT: SiteContent = {
   },
   about: {
     label: 'About Me',
-    heading: 'The creative mind behind NavyDev Solutions.',
+    heading: 'AI-powered personal branding, minus the noise.',
     paragraphs: [
-      "I'm Saher Nawaz — CEO of NavyDev Solutions.",
-      "I work where AI-powered personal branding, digital content creation, social media strategy and digital design meet.",
-      'My approach is practical and curious: use AI-assisted creative production to help people and businesses communicate clearly, show up consistently and improve their search visibility.',
-      'Through NavyDev Solutions, I create personal brand content, social media management systems and AI advertising concepts that give good ideas a stronger digital presence.',
+      "I'm Saher Nawaz — CEO of NavyDev Solutions. I build AI-powered personal brands people actually remember.",
+      'My work lives where AI advertising, social media management and digital content creation overlap: sharp strategy, striking visuals, consistent publishing.',
+      'The goal is simple. Help you show up everywhere online, sound unmistakably like you, and grow your search visibility — so search engines and AI-powered search alike can find and reference your work.',
     ],
     info: [
       { label: 'Name', value: 'Saher Nawaz' },
       { label: 'Role', value: 'CEO of NavyDev Solutions' },
-      { label: 'Focus', value: 'Personal Branding Through AI | Social Media Management | AI Ads' },
+      { label: 'Focus', value: 'AI-Powered Personal Branding | Social Media Management | AI Advertising' },
       { label: 'Approach', value: 'Learn. Create. Experiment. Evolve.' },
     ],
   },

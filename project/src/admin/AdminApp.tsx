@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CircleCheck, CircleAlert, LoaderCircle, LogOut, MoonStar, Save, ShieldX, UploadCloud } from 'lucide-react';
+import { CircleCheck, CircleAlert, KeyRound, LoaderCircle, LogOut, MoonStar, Save, ShieldX, UploadCloud } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useSiteContent } from '@/context/SiteContentContext';
 import { type SiteContent } from '@/content/siteContent';
@@ -108,6 +108,99 @@ function deepClone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
 
+function PasswordPanel({ onSignOut }: { onSignOut: () => void }) {
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+
+  const changePassword = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (newPassword.length < 8) {
+      setMessage({ kind: 'error', text: 'The new password must be at least 8 characters.' });
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setMessage({ kind: 'error', text: 'The new passwords do not match.' });
+      return;
+    }
+    setBusy(true);
+    setMessage(null);
+
+    const { data: { user } } = await supabase.auth.getUser();
+    const { error: verifyError } = await supabase.auth.signInWithPassword({
+      email: user?.email ?? '',
+      password: currentPassword,
+    });
+    if (verifyError) {
+      setMessage({ kind: 'error', text: 'Your current password is incorrect.' });
+      setBusy(false);
+      return;
+    }
+
+    const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
+    if (updateError) {
+      setMessage({ kind: 'error', text: 'The password could not be changed. Please try again.' });
+      setBusy(false);
+      return;
+    }
+
+    setMessage({ kind: 'ok', text: 'Password changed. Other devices have been signed out.' });
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setBusy(false);
+  };
+
+  return (
+    <SectionCard title="Password">
+      <form onSubmit={changePassword} className="flex flex-col gap-5">
+        <Field
+          label="Current password"
+          type="password"
+          autoComplete="current-password"
+          value={currentPassword}
+          onChange={setCurrentPassword}
+        />
+        <Field
+          label="New password (at least 8 characters)"
+          type="password"
+          autoComplete="new-password"
+          value={newPassword}
+          onChange={setNewPassword}
+        />
+        <Field
+          label="Repeat new password"
+          type="password"
+          autoComplete="new-password"
+          value={confirmPassword}
+          onChange={setConfirmPassword}
+        />
+        {message ? (
+          message.kind === 'ok' ? (
+            <p className="flex items-center gap-2 text-sm text-clover">
+              <CircleCheck size={16} strokeWidth={1.5} /> {message.text}
+            </p>
+          ) : (
+            <p role="alert" className="flex items-center gap-2 text-sm text-error">
+              <CircleAlert size={16} strokeWidth={1.5} /> {message.text}
+            </p>
+          )
+        ) : null}
+        <button
+          type="submit"
+          disabled={busy}
+          className="focus-ring flex w-fit items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm text-ivory transition-colors duration-300 hover:border-mist hover:text-mist disabled:opacity-50"
+        >
+          {busy ? <LoaderCircle size={15} className="animate-spin" /> : <KeyRound size={15} strokeWidth={1.5} />}
+          Change password
+        </button>
+      </form>
+    </SectionCard>
+  );
+}
+
 function AdminEditor({ onSignOut }: { onSignOut: () => void }) {
   const { content, refresh } = useSiteContent();
   const [draft, setDraft] = useState<SiteContent>(() => deepClone(content));
@@ -184,7 +277,10 @@ function AdminEditor({ onSignOut }: { onSignOut: () => void }) {
         </div>
         <button
           type="button"
-          onClick={onSignOut}
+          onClick={() => {
+            void supabase.auth.signOut({ scope: 'global' });
+            onSignOut();
+          }}
           className="focus-ring flex items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm text-ivory transition-colors duration-300 hover:border-mist hover:text-mist"
         >
           <LogOut size={15} strokeWidth={1.5} />
@@ -323,6 +419,8 @@ function AdminEditor({ onSignOut }: { onSignOut: () => void }) {
           })}
         />
       </SectionCard>
+
+      <PasswordPanel onSignOut={onSignOut} />
     </div>
   );
 }

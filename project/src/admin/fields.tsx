@@ -11,9 +11,11 @@ interface FieldProps {
   textarea?: boolean;
   rows?: number;
   placeholder?: string;
+  type?: 'text' | 'password';
+  autoComplete?: string;
 }
 
-export function Field({ label, value, onChange, textarea, rows = 3, placeholder }: FieldProps) {
+export function Field({ label, value, onChange, textarea, rows = 3, placeholder, type = 'text', autoComplete }: FieldProps) {
   return (
     <label className="flex flex-col gap-2 text-sm text-muted">
       {label}
@@ -27,9 +29,10 @@ export function Field({ label, value, onChange, textarea, rows = 3, placeholder 
         />
       ) : (
         <input
-          type="text"
+          type={type}
           value={value}
           placeholder={placeholder}
+          autoComplete={autoComplete}
           onChange={(event) => onChange(event.target.value)}
           className={INPUT_CLASS}
         />
