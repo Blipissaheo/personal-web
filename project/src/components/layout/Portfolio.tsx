@@ -9,6 +9,7 @@ import { CursorRipple } from '@/components/ui/CursorRipple';
 import { SceneErrorBoundary } from '@/components/ui/SceneErrorBoundary';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
+import { SurfaceButton } from '@/components/ui/SurfaceButton';
 import { Hero } from '@/sections/Hero';
 import { About } from '@/sections/About';
 import { Services } from '@/sections/Services';
@@ -54,6 +55,7 @@ export function Portfolio() {
         </div>
       ) : null}
       <CursorRipple color={RIPPLE_COLORS[theme]} />
+      <SurfaceButton />
       <Header activeId={activeSection} soundOn={soundOn} onToggleSound={toggleSound} />
       <main className="relative z-10">
         <Hero />

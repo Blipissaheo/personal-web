@@ -1,62 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
 import { Leaf, Settings } from 'lucide-react';
 import { useSiteContent } from '@/context/SiteContentContext';
-
-function ReturnToSurfaceOrb() {
-  const [active, setActive] = useState(false);
-  const frame = useRef(0);
-
-  useEffect(() => {
-    if (!active) return undefined;
-    let step = 0;
-    const totalSteps = 45;
-    const start = window.scrollY;
-
-    const tick = () => {
-      step += 1;
-      const eased = 1 - Math.pow(1 - step / totalSteps, 3);
-      window.scrollTo(0, start * (1 - eased));
-      if (step < totalSteps) {
-        frame.current = window.requestAnimationFrame(tick);
-      }
-    };
-
-    frame.current = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(frame.current);
-  }, [active]);
-
-  return (
-    <button
-      type="button"
-      aria-label="Rise back to the surface"
-      className="group focus-ring relative flex h-28 w-28 flex-col items-center justify-center gap-2"
-      onClick={() => {
-        setActive(true);
-        window.setTimeout(() => setActive(false), 1200);
-      }}
-    >
-      <span
-        aria-hidden="true"
-        className="absolute inset-0 rounded-full border border-line/60 bg-gradient-to-t from-midnight/80 to-layer/40 backdrop-blur-sm transition-all duration-700 group-hover:scale-110 group-hover:border-mist/70"
-      />
-      <span
-        aria-hidden="true"
-        className={`absolute inset-2 rounded-full border border-gold/40 opacity-0 transition-opacity duration-700 ${active ? 'animate-ping opacity-60' : ''}`}
-      />
-      <span
-        aria-hidden="true"
-        className="absolute bottom-3 h-1.5 w-1.5 rounded-full bg-gold/80 transition-transform duration-700 group-hover:-translate-y-8 group-hover:opacity-0"
-      />
-      <span
-        aria-hidden="true"
-        className="absolute bottom-6 h-1 w-1 rounded-full bg-mist/70 transition-transform delay-100 duration-700 group-hover:-translate-y-10 group-hover:opacity-0"
-      />
-      <span className="relative text-[0.6rem] font-medium uppercase tracking-[0.3em] text-lavender transition-colors duration-300 group-hover:text-ivory">
-        Surface
-      </span>
-    </button>
-  );
-}
 
 export function Footer() {
   const { content } = useSiteContent();
@@ -91,7 +34,6 @@ export function Footer() {
             <Leaf size={14} strokeWidth={1.5} className="text-clover" aria-hidden="true" />
             &copy; {new Date().getFullYear()} Saher Nawaz — NavyDev Solutions
           </p>
-          <ReturnToSurfaceOrb />
           <a
             href="#/admin"
             aria-label="Site admin"
