@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://immersive-3d-creativ-qp7i.bolt.host/sitemap.xml

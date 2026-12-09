@@ -1,0 +1,135 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+[data-theme='dark'] {
+  --color-bg: #0b1020;
+  --color-surface: #111a33;
+  --color-layer: #182340;
+  --color-text: #e8e7f2;
+  --color-muted: #aeb3cc;
+  --color-accent: #9a93d9;
+  --color-accent-2: #a8c7e8;
+  --color-gold: #d8c7a5;
+  --color-green: #7faf72;
+  --color-line: rgba(232, 231, 242, 0.12);
+  --color-scrim: rgba(11, 16, 32, 0.92);
+  --color-on-accent: #0b1020;
+  --color-error: #f29b9b;
+}
+
+[data-theme='light'] {
+  --color-bg: #eef2f8;
+  --color-surface: #ffffff;
+  --color-layer: #e2e8f2;
+  --color-text: #0b1020;
+  --color-muted: #434d68;
+  --color-accent: #5a52b5;
+  --color-accent-2: #2f6291;
+  --color-gold: #7d6236;
+  --color-green: #3c7335;
+  --color-line: rgba(11, 16, 32, 0.12);
+  --color-scrim: rgba(238, 242, 248, 0.94);
+  --color-on-accent: #ffffff;
+  --color-error: #b42318;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    @apply font-sans text-base leading-[1.5] antialiased;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    transition: background-color 0.6s ease, color 0.6s ease;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-normal leading-[1.2];
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+}
+
+@layer utilities {
+  .reveal {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+    filter: blur(6px);
+    transition: opacity 1s cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 1s cubic-bezier(0.2, 0.7, 0.2, 1),
+      filter 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+
+  .focus-ring:focus-visible {
+    outline: 2px solid var(--color-accent-2);
+    outline-offset: 4px;
+  }
+
+  .scroll-cue {
+    animation: scroll-cue 2.4s ease-in-out infinite;
+  }
+
+  .ripple-dot {
+    animation: ripple-dot 0.8s ease-out forwards;
+  }
+}
+
+@keyframes scroll-cue {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+
+@keyframes ripple-dot {
+  from {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.45;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(4);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+
+  .scroll-cue,
+  .ripple-dot {
+    animation: none;
+  }
+}
